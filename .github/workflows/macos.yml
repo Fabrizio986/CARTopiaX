@@ -5,7 +5,7 @@ name: macOS
 # ci-workflows, so unlike ci.yml this does not use setup-biodynamo.
 on:
   push:
-    branches: [ master ]
+    branches: [ master, macos-python-test ]
   pull_request:
     branches: [ master ]
   workflow_dispatch:
@@ -25,8 +25,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Homebrew disabled python@3.9 on 2026-10-15, and the ROOT that BioDynaMo
+      # downloads is built against Python 3.9, so take it from setup-python.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+
       - name: Install prerequisites
-        run: brew install libomp open-mpi python@3.9 wget cmake ninja bash tbb qt@5
+        run: brew install libomp open-mpi wget cmake ninja bash tbb
 
       # BioDynaMo's CMakeLists.txt expands a cache variable unquoted inside an
       # if(), which a CMake 4 configure rejects, so use an older CMake.
