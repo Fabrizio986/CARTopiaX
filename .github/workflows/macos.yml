@@ -28,8 +28,14 @@ jobs:
       # Homebrew disabled python@3.9 on 2026-10-15, and the ROOT that BioDynaMo
       # downloads is built against Python 3.9, so take it from setup-python.
       - uses: actions/setup-python@v5
+        id: python
         with:
           python-version: '3.9'
+
+      # With -DNOPYENV=YES, BioDynaMo's CMakeLists.txt sets Python3_EXECUTABLE
+      # to Homebrew's python3.9 on macOS, so link the setup-python one there.
+      - name: Link Python 3.9 where BioDynaMo looks for it
+        run: ln -sf "${{ steps.python.outputs.python-path }}" "$(brew --prefix)/bin/python3.9"
 
       - name: Install prerequisites
         run: brew install libomp open-mpi wget cmake ninja bash tbb
