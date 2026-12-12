@@ -52,10 +52,9 @@ jobs:
       - name: Build BioDynaMo
         run: |
           # OptimLib, bundled with BioDynaMo, clones Armadillo 11.4.x from
-          # gitlab.com/conradsnicta/armadillo-code, which has moved, so fetch it
-          # from the new location and point OptimLib's configure at it.
-          git clone --depth 1 -b 11.4.x https://gitlab.com/armadillo-lib/armadillo-code.git "$RUNNER_TEMP/armadillo"
-          export ARMA_INCLUDE_PATH="$RUNNER_TEMP/armadillo/include"
+          # gitlab.com/conradsnicta/armadillo-code, which has moved; redirect
+          # that URL to the new repository.
+          git config --global url."https://gitlab.com/armadillo-lib/armadillo-code.git".insteadOf "https://gitlab.com/conradsnicta/armadillo-code.git"
           git clone --depth 1 -b "$BDM_TAG" https://github.com/vgvassilev/biodynamo "$RUNNER_TEMP/biodynamo"
           cmake -S "$RUNNER_TEMP/biodynamo" -B "$RUNNER_TEMP/bdm-build" -G Ninja \
             -DCMAKE_BUILD_TYPE=Release -DNOPYENV=YES -Dnuma=OFF \
